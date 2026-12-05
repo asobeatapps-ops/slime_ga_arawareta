@@ -1,8 +1,8 @@
 import {ENDINGS, BY_ID, parseLetter, shareText} from './endings.js';
 import {readRecord,writeRecord,cleanRecord} from './storage.js';
 import {Adventure} from './engine.js';
-import {Scene} from './scene.js';
-import {Sound} from './audio.js';
+import {Scene} from './scene.js?v=1.1.0';
+import {Sound} from './audio.js?v=1.1.0';
 
 const $=id=>document.getElementById(id);
 const screens=['title','battle','resolve','result','collection'];
@@ -16,7 +16,7 @@ function notify(message){clearTimeout(toastTimer);$('toast').textContent=message
 function save(){if(!writeRecord(storage,game.record)&&!storageWarningShown){storageWarningShown=true;notify('記録を保存できません。今回は遊べますが、画面を閉じると図鑑が失われる場合があります。');}}
 function progress(){const count=game.record.seen.length;$('headerCount').textContent=`${count} / ${ENDINGS.length}`;$('collectionCount').textContent=`${count} / ${ENDINGS.length}`;$('collectionBar').style.width=(count/ENDINGS.length*100)+'%';}
 function show(name,{focus=true}={}){
- active=name;for(const key of screens)$(key+'Screen').hidden=key!==name;
+ active=name;sound.setScene?.(name);for(const key of screens)$(key+'Screen').hidden=key!==name;
  $('sceneShell').hidden=name==='collection';$('backTitle').hidden=name==='title';$('openCollection').disabled=name==='resolve';
  if(name==='title'){scene.set('title');$('sceneLabel').textContent='はじまりの草原';}
  else if(name==='battle'){scene.set('battle');$('sceneLabel').textContent='たたかう、その前に。';}
@@ -93,8 +93,8 @@ $('backTitle').addEventListener('click',()=>{sound.tap();game.title();show('titl
 $('soundToggle').addEventListener('click',()=>{game.record.muted=!game.record.muted;sound.setMuted(game.record.muted);updateSoundButton();save();});
 function updateSoundButton(){$('soundToggle').textContent=game.record.muted?'音なし':'音あり';$('soundToggle').setAttribute('aria-pressed',String(!game.record.muted));}
 // Audio must start only after an intentional gesture, including when a saved setting is on.
-function unlockAudio(){if(!game.record.muted){sound.setMuted(false);}document.removeEventListener('pointerdown',unlockAudio);document.removeEventListener('keydown',unlockAudio);}
-document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('keydown',unlockAudio,{once:true});
+function unlockAudio(){if(!game.record.muted&&(!sound.ctx||sound.ctx.state!=='running'))sound.setMuted(false);}
+document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
 $('shareX').addEventListener('click',()=>{if(game.lastResult){const c=game.lastResult.choice;share(shareText(c.ending,c.word,game.record.seen.length));}});
 $('collectionShare').addEventListener('click',shareCollection);
 $('completeShare').addEventListener('click',shareCollection);
@@ -106,7 +106,7 @@ $('scene').addEventListener('contextmenu',e=>e.preventDefault());
 function applyMotion(){scene.reduced=motion.matches;}
 if(motion.addEventListener)motion.addEventListener('change',applyMotion);else motion.addListener?.(applyMotion);
 window.addEventListener('resize',()=>scene.resize());
-document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();});
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();sound.visibility?.(document.hidden);});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>scene.resize()).observe($('sceneShell'));
 function tick(now){
  const dt=Math.max(0,Math.min(now-lastFrame,80));lastFrame=now;
