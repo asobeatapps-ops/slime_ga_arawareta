@@ -20,7 +20,7 @@ function fixture({bundled=false}={}){
  class Scene{constructor(){this.ctx={}}set(phase,effect,progress){this.phase=phase;this.effect=effect;this.progress=progress}resize(){}draw(){}}
  class Sound{tap(){}finish(){}action(){}setMuted(){} }
  const c={ENDINGS,BY_ID,parseLetter,shareText,readRecord,writeRecord,cleanRecord,Adventure,Scene,Sound,URLSearchParams,document:{getElementById:id=>ids[id],createElement:()=>new Element(),addEventListener(){},removeEventListener(){},hidden:false},window:{localStorage:store,matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},open(...x){opened.push(x)}},performance:{now:()=>time},requestAnimationFrame(fn){frame=fn},setTimeout(){return 1},clearTimeout(){}};
- vm.runInNewContext(bundled?fs.readFileSync(new URL('../qa/portable-script.js',import.meta.url),'utf8'):source,c);return {ids,store,opened,advance(ms=80){time+=ms;frame(time)},c};
+ vm.runInNewContext(bundled?fs.readFileSync(new URL('../portable/スライムが現れた！！.html',import.meta.url),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1]:source,c);return {ids,store,opened,advance(ms=80){time+=ms;frame(time)},c};
 }
 test('title, IME entry, skip, result, retry and collection stay connected',()=>{
  const f=fixture(),e=f.ids;assert(!e.titleScreen.hidden);assert(e.battleScreen.hidden);e.startGame.fire('click');assert(!e.battleScreen.hidden);assert(e.executeCommand.disabled);

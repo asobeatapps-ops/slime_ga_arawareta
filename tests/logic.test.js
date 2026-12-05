@@ -11,7 +11,7 @@ test('twenty individual commands and one shared unknown ending all resolve to di
 });
 test('single-character validation handles IME results, half-width kana and emoji without truncating input',()=>{
  assert.equal(parseLetter('ﾆ').ending.id,'escape');assert.equal(parseLetter(' ナ ').word,'なげる');assert.equal(parseLetter('か\u3099').word,'がげる');
- for(const value of ['',' ','にげ','逃げる','a\nb','\u202e','\u200b'])assert(!parseLetter(value).ok,JSON.stringify(value));
+ for(const value of ['',' ','にげ','逃げる','a\nb','\u202e','\u200b','\u200d','\ufe0f'])assert(!parseLetter(value).ok,JSON.stringify(value));
  assert(parseLetter('👨‍👩‍👧‍👦').ok);assert(parseLetter('🌱').ok);assert(!parseLetter('🌱🌱').ok);
 });
 test('invalid commands do not start a scene; duplicate submissions and skips cannot duplicate a record',()=>{

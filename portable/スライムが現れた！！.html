@@ -134,7 +134,7 @@ function graphemes(text) {
 function parseLetter(value) {
  const normalized = String(value ?? '').normalize('NFKC').normalize('NFC').trim();
  if (!normalized) return {ok:false,error:'一文字入れると、コマンドができあがります。'};
- if (/[\p{Cc}\p{Cf}]/u.test(normalized.replace(/\u200d/g,''))) return {ok:false,error:'画面に見える文字を、一文字入れてください。'};
+ if (!/[^\p{M}\u200d]/u.test(normalized) || /[\p{Cc}\p{Cf}]/u.test(normalized.replace(/\u200d/g,''))) return {ok:false,error:'画面に見える文字を、一文字入れてください。'};
  if (graphemes(normalized).length !== 1) return {ok:false,error:'入れられるのは、一文字だけです。'};
  const kana = normalized.replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60));
  return {ok:true,letter:kana,word:kana+'げる',ending:byLetter.get(kana)||BY_ID.unknown};
