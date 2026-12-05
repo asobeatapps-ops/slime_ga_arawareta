@@ -2,6 +2,7 @@
 from pathlib import Path
 import re,base64
 root=Path(__file__).resolve().parents[1];out=root/'portable';out.mkdir(exist_ok=True)
+(root/'qa').mkdir(exist_ok=True)
 sources=['endings','storage','engine','scene','audio','main']
 code=[]
 for name in sources:

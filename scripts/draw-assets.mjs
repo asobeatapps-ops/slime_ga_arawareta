@@ -8,6 +8,7 @@ import {ENDINGS} from '../js/endings.js';
 const require=createRequire(import.meta.url);
 const {createCanvas,GlobalFonts}=require('@napi-rs/canvas');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+fs.mkdirSync(path.join(root,'qa'),{recursive:true});
 const font=process.env.SLIME_COVER_FONT||'/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc';
 if(fs.existsSync(font))GlobalFonts.registerFromPath(font,'cover-jp');
 globalThis.window={devicePixelRatio:1};
